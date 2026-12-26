@@ -33,6 +33,10 @@ if ($action === 'follow') {
   $sql=$following?'DELETE FROM follows WHERE follower_id=? AND followed_id=?':'INSERT IGNORE INTO follows (follower_id,followed_id) VALUES (?,?)';
   $stmt=$conn->prepare($sql);$stmt->bind_param('ii',$userId,$target);
   if (!$stmt->execute()) social_fail(500,'Could not update following');
+  if (!$following) {
+    $notice=$conn->prepare("INSERT INTO notifications(recipient_id,actor_id,kind) VALUES (?,?,'follow')");
+    $notice->bind_param('ii',$target,$userId);$notice->execute();
+  }
   echo json_encode(['following'=>!$following]);exit;
 }
 social_fail(404,'Unsupported action');
