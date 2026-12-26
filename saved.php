@@ -16,6 +16,6 @@ $stmt->bind_param('i',$uid);$stmt->execute();$posts=$stmt->get_result();
 <div class="discovery-grid"><?php while($p=$posts->fetch_assoc()): ?>
 <a class="discovery-tile" href="index.php#post-<?= (int)$p['id'] ?>" aria-label="Saved post by <?= htmlspecialchars($p['username'],ENT_QUOTES,'UTF-8') ?>">
 <?php if ($p['media_type']==='image'): ?><img loading="lazy" alt="" src="uploads/posts/<?= rawurlencode(basename((string)$p['media_path'])) ?>"><?php elseif ($p['media_type']==='video'): ?><video muted preload="none" playsinline><source src="uploads/posts/<?= rawurlencode(basename((string)$p['media_path'])) ?>"></video><?php endif; ?>
-<span class="tile-overlay"><?= htmlspecialchars($p['username'],ENT_QUOTES,'UTF-8') ?> · <?= htmlspecialchars(mb_strimwidth((string)$p['content'],0,60,'…'),ENT_QUOTES,'UTF-8') ?></span></a>
+<span class="tile-overlay"><?= htmlspecialchars($p['username'],ENT_QUOTES,'UTF-8') ?> · <?= htmlspecialchars(substr((string)$p['content'],0,90),ENT_QUOTES,'UTF-8') ?></span></a>
 <?php endwhile; ?></div>
 </div></main></body></html>
