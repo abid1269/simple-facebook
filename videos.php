@@ -10,6 +10,10 @@ $videos = $conn->query("SELECT p.id, p.content, p.media_path, p.created_at, u.us
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Video | My Social Network</title>
         <style>
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+@media (max-width: 600px) { .video-header { padding: 12px 14px; } .video-header h1 { font-size: 21px; } .video-header a { font-size: 14px; } .video-feed { width: 100%; margin: 12px auto; padding: 0 10px; } .video-card, .video-empty { border-radius: 10px; margin-bottom: 12px; } .video-card .details, .video-empty { padding: 14px; } .video-card video { max-height: 65dvh; } .video-card button { min-height: 44px; } }
+@media (max-width: 360px) { .video-header { gap: 8px; } .video-header a { text-align: right; } }
 body { margin: 0; background: #f0f2f5; color: #1c1e21; font: 15px system-ui, sans-serif; }
             .video-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; padding: 16px max(16px, calc((100% - 700px)/2)); box-shadow: 0 1px 5px #0001; }
             .video-header h1 { margin: 0; font-size: 24px; }
