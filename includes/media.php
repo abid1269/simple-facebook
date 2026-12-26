@@ -96,6 +96,7 @@ function ingest_media(array $file, string $destinationDir): array {
         media_error('Temporary storage is unavailable.', 500);
     }
     $output = $destinationDir . bin2hex(random_bytes(16)) . '.mp4';
+    $completed = false;
     try {
         if (!move_uploaded_file($tmp, $staged)) {
             media_error('Could not stage video upload.', 500);
@@ -140,11 +141,11 @@ function ingest_media(array $file, string $destinationDir): array {
         if (media_command($args, $ignored) !== 0 || !is_file($output) || filesize($output) === 0) {
             media_error('Video conversion failed. Try a different source video.', 422);
         }
+        $completed = true;
         return [basename($output), 'video'];
     } finally {
         @unlink($staged);
-        if (is_file($output) && (!isset($validVideo) || !isset($args) || !isset($ignored) ||
-            !isset($probeExit))) {
+        if (!$completed) {
             @unlink($output);
         }
     }
