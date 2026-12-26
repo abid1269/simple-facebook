@@ -12,6 +12,7 @@ if (!isset($_SESSION['user_id'])) {
 if (empty($_SESSION['post_csrf'])) {
     $_SESSION['post_csrf'] = bin2hex(random_bytes(32));
 }
+$storyUsers = $conn->query("SELECT u.id,u.username,u.profile_image,MAX(s.created_at) AS latest FROM stories s JOIN users u ON u.id=s.user_id WHERE s.expires_at>NOW() GROUP BY u.id,u.username,u.profile_image ORDER BY latest DESC LIMIT 25");
 ?>
 
 <!DOCTYPE html>
@@ -32,8 +33,11 @@ if (empty($_SESSION['post_csrf'])) {
         <div>
           <section class="social-panel" aria-label="Community stories">
             <div class="story-strip">
-              <a class="story-item" href="profile.php"><span class="story-ring"><img src="uploads/default.png" alt=""></span>Your profile</a>
-              <div class="story-placeholder">Discover people and their latest moments on <a href="explore.php">Explore</a>.</div>
+              <a class="story-item" href="stories.php"><span class="story-ring"><i class="fa-solid fa-plus" style="background:#fff;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px" aria-hidden="true"></i></span>Add story</a>
+              <?php if ($storyUsers): while ($story=$storyUsers->fetch_assoc()): ?>
+                <a class="story-item" href="stories.php"><span class="story-ring"><img src="uploads/<?= rawurlencode(basename((string)$story['profile_image'])) ?>" alt=""></span><?= htmlspecialchars($story['username'],ENT_QUOTES,'UTF-8') ?></a>
+              <?php endwhile; endif; ?>
+              <?php if (!$storyUsers || $storyUsers->num_rows===0): ?><div class="story-placeholder">Be the first to share a story.</div><?php endif; ?>
             </div>
           </section>
           <h1 class="social-page-title" style="margin-top:24px">Your feed</h1>
