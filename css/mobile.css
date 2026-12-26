@@ -1,0 +1,79 @@
+/* Responsive enhancements layered over the existing desktop styles.
+   Keep desktop layout intact; scale gracefully for tablet and phone. */
+html { -webkit-text-size-adjust: 100%; }
+html, body { max-width: 100%; }
+img, video, iframe { max-width: 100%; }
+button, input, textarea { font: inherit; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+.content-area, .profile-posts-area, #feed, .post, .post-form, .profile-header-card { min-width: 0; }
+.post-content, .profile-info, .profile-intro-card { overflow-wrap: anywhere; }
+.post-media { width: auto; height: auto; object-fit: contain; }
+.post-media-container video { width: 100%; }
+.profile-details .profile-pic-large { flex-shrink: 0; }
+#edit-profile-modal .modal-content { max-height: calc(100dvh - 32px); overflow-y: auto; }
+
+@media (max-width: 1200px) {
+  .main-container { grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .main-container .right-sidebar { display: none; }
+  .main-container .content-area { max-width: 680px; }
+  .profile-container { max-width: min(940px, calc(100% - 32px)); }
+}
+@media (max-width: 900px) {
+  .main-container { display: block; padding: 16px 12px; }
+  .main-container .left-sidebar, .main-container .right-sidebar { display: none; }
+  .main-container .content-area { max-width: 680px; margin: 0 auto; }
+  .profile-body { grid-template-columns: minmax(0, 1fr); }
+  .profile-body > * { min-width: 0; }
+  .profile-posts-area #feed { width: 100%; max-width: none; }
+  .header-center { display: none; }
+  .header-left .search-bar input { width: min(24vw, 180px); }
+}
+@media (max-width: 600px) {
+  .main-header { min-height: 56px; height: auto; padding: 6px 12px; gap: 8px; }
+  .main-header .header-left .logo { font-size: 34px; margin-right: 0; }
+  .main-header .header-right { gap: 4px; }
+  .main-header .header-right a { padding: 8px; min-height: 44px; }
+  .main-header .header-right .profile-pic-small { margin: 0; width: 32px; height: 32px; }
+  .container > header { gap: 8px; flex-wrap: wrap; }
+  .container > header h1 { font-size: clamp(16px, 4.7vw, 20px); min-width: 0; }
+  .container > header nav { gap: 6px; }
+  .container > header nav a { min-height: 44px; padding: 0 10px; }
+  .post-form, #feed { width: calc(100% - 20px); }
+  .post-form, #feed .post { padding: 14px 12px; }
+  #post-content, .create-post-header textarea { min-width: 0; width: 100%; font-size: 16px; }
+  .form-actions { flex-wrap: wrap; }
+  #media-input { width: 100%; max-width: 100%; }
+  .post-form button[type="submit"] { width: 100%; min-height: 44px; }
+  .post-actions button, #feed .post-actions button { min-height: 44px; padding: 8px 4px; font-size: 14px; }
+  .comments-section form { align-items: stretch; }
+  .comments-section button { min-height: 44px; }
+  .profile-container { max-width: 100%; }
+  .profile-header-card { border-radius: 0; }
+  .profile-cover { height: clamp(150px, 42vw, 220px); border-radius: 0; }
+  .profile-details { transform: none; flex-direction: column; align-items: center; padding: 0 16px 12px; text-align: center; }
+  .profile-details .profile-pic-large { width: 112px; height: 112px; margin: -48px 0 8px; position: relative; }
+  .profile-info { padding: 0; }
+  .profile-info h2 { font-size: clamp(22px, 6vw, 28px); }
+  .profile-info .bio { margin-bottom: 6px; }
+  .profile-nav { padding: 0 16px 16px; }
+  .profile-nav #edit-profile-btn { min-height: 44px; width: 100%; max-width: 320px; }
+  .profile-body { gap: 12px; padding: 0 10px; margin-top: 12px; }
+  .profile-posts-area #feed { margin: 0; }
+  .profile-posts-area #feed .post { margin-bottom: 12px; }
+  .login-register-container { min-height: 100dvh; padding: 20px 14px; align-items: center; }
+  .login-box, .register-box { width: 100%; max-width: 396px; padding: 24px 18px; }
+  .login-box input, .register-box input { font-size: 16px; }
+  .login-box button, .register-box button { min-height: 48px; }
+  #edit-profile-modal { padding: 12px; }
+  #edit-profile-modal .modal-content { margin: 2vh auto; padding: 20px 16px; }
+}
+@media (max-width: 380px) {
+  .container > header { padding: 10px 8px; }
+  .container > header h1 { width: 100%; }
+  .container > header nav { margin-left: 0; width: 100%; }
+  .container > header nav a { flex: 1; justify-content: center; }
+  .post-form, #feed { width: calc(100% - 12px); }
+  .comments-section form { flex-wrap: wrap; }
+  .comments-section input { flex-basis: 100%; }
+  .comments-section button { width: 100%; }
+}
