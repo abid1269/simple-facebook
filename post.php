@@ -53,7 +53,9 @@ if ($action === 'create_post') {
 } elseif ($action === 'get_posts') {
     $sql = "SELECT posts.id, posts.content, posts.media_path, posts.media_type,
                    posts.created_at, users.id AS user_id, users.username,
-                   users.profile_image, COUNT(likes.id) AS likes,\n                   EXISTS(SELECT 1 FROM likes li WHERE li.post_id=posts.id AND li.user_id=?) AS liked,\n                   EXISTS(SELECT 1 FROM saved_posts sp WHERE sp.post_id=posts.id AND sp.user_id=?) AS saved
+                   users.profile_image, COUNT(likes.id) AS likes,
+                   EXISTS(SELECT 1 FROM likes li WHERE li.post_id=posts.id AND li.user_id=?) AS liked,
+                   EXISTS(SELECT 1 FROM saved_posts sp WHERE sp.post_id=posts.id AND sp.user_id=?) AS saved
             FROM posts JOIN users ON posts.user_id = users.id
             LEFT JOIN likes ON posts.id = likes.post_id
             GROUP BY posts.id ORDER BY posts.created_at DESC";
