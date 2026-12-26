@@ -17,11 +17,15 @@ $logged_in_user_id = $_SESSION['user_id'];
 //    This block MUST come before any HTML is sent to the browser.
 // =======================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['full_name'])) {
+    if (empty($_SESSION['post_csrf']) || !is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['post_csrf'], $_POST['csrf'])) {
+        http_response_code(403); exit('Invalid session token.');
+    }
     // This is a request to update the user's name and bio
     
     // Sanitize and retrieve data from the form
     $fullName = trim($_POST['full_name']);
-    $bio = trim($_POST['bio']);
+    $bio = trim((string)($_POST['bio'] ?? ''));
+    if (strlen($fullName)>100 || strlen($bio)>1000) {http_response_code(400);exit('Profile information too long.');}
     
     // Prepare and execute the database update
     $stmt = $conn->prepare("UPDATE users SET full_name = ?, bio = ? WHERE id = ?");
@@ -182,6 +186,7 @@ $followQuery->execute();$isFollowing=(bool)$followQuery->get_result()->fetch_ass
             <span class="close-btn">&times;</span>
             <h3>Edit Your Profile</h3>
             <form id="edit-profile-form">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['post_csrf'],ENT_QUOTES,'UTF-8') ?>">
                 <label for="full_name">Full Name:</label>
                 <input type="text" id="full_name" name="full_name" value="<?php echo htmlspecialchars($profile_user['full_name'] ?? ''); ?>" placeholder="Your full name">
                 
@@ -193,6 +198,7 @@ $followQuery->execute();$isFollowing=(bool)$followQuery->get_result()->fetch_ass
             <hr style="margin: 20px 0;">
             <h4>Change Profile Picture</h4>
             <form id="upload-pic-form" enctype="multipart/form-data">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['post_csrf'],ENT_QUOTES,'UTF-8') ?>">
                 <input type="file" name="profile_image" id="profile_image_input" accept="image/png, image/jpeg, image/gif" required>
                 <button type="submit">Upload Image</button>
             </form>
