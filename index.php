@@ -9,6 +9,9 @@ if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit(); // It's important to exit after a redirect to stop further script execution.
 }
+if (empty($_SESSION['post_csrf'])) {
+    $_SESSION['post_csrf'] = bin2hex(random_bytes(32));
+}
 ?>
 
 <!DOCTYPE html>
@@ -33,10 +36,16 @@ if (!isset($_SESSION['user_id'])) {
 
         <div class="post-form">
             <form id="new-post-form" enctype="multipart/form-data">
+                <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($_SESSION['post_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
                 <textarea name="content" id="post-content" placeholder="What's on your mind?"></textarea>
                 <div class="form-actions">
-                    <input type="file" name="media" id="media-input" accept="image/*,video/*">
+                    <input type="file" name="media" id="media-input" accept="image/jpeg,image/png,image/gif,video/*,.mkv,.avi,.wmv,.flv,.m4v,.mov,.mpeg,.mpg,.3gp,.3g2,.mts,.m2ts,.ts,.ogv,.ogg">
                     <button type="submit">Post</button>
+                </div>
+                <div id="upload-feedback" class="upload-feedback" role="status" aria-live="polite" hidden>
+                    <label for="upload-progress">Uploading media</label>
+                    <progress id="upload-progress" max="100" value="0"></progress>
+                    <span id="upload-status"></span>
                 </div>
             </form>
         </div>
