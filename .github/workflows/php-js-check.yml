@@ -1,0 +1,15 @@
+name: PHP and JavaScript syntax
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint PHP
+        run: |
+          for file in *.php includes/*.php; do php -l "$file" || exit 1; done
+      - name: Check JavaScript syntax
+        run: node --check js/main.js
