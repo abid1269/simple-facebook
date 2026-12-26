@@ -3,53 +3,59 @@ document.addEventListener('DOMContentLoaded', function() {
     const newPostForm = document.getElementById('new-post-form');
     const feed = document.getElementById('feed');
 
-    // Function to render media (image or video)
+    // Keep all database/user-provided content out of executable HTML.
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const postId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
+    const mediaName = value => /^[a-zA-Z0-9._-]+$/.test(String(value ?? '')) ? encodeURIComponent(value) : '';
+    const csrf = newPostForm?.querySelector('input[name="csrf"]')?.value || '';
     function renderMedia(post) {
-        if (!post.media_path || !post.media_type) {
-            return ''; // No media, return empty string
-        }
-
-        const mediaUrl = `uploads/posts/${post.media_path}`;
-
-        if (post.media_type === 'image') {
-            return `<img src="${mediaUrl}" alt="Post Image" class="post-media">`;
-        } else if (post.media_type === 'video') {
-            return `
-                <video controls playsinline preload="metadata" class="post-media">
-                    <source src="${mediaUrl}">
-                    Your browser does not support the video tag.
-                </video>
-            `;
-        }
+        const name = mediaName(post.media_path);
+        if (!name) return '';
+        const url = 'uploads/posts/' + name;
+        if (post.media_type === 'image') return `<img src="${url}" alt="Photo shared by ${escapeHtml(post.username)}" loading="lazy" class="post-media">`;
+        if (post.media_type === 'video') return `<video controls playsinline preload="metadata" class="post-media"><source src="${url}">Your browser does not support video playback.</video>`;
         return '';
     }
-
     async function loadFeed() {
         if (!feed) return;
-        
-        const response = await fetch('post.php?action=get_posts');
+        const response = await fetch('post.php?action=get_posts', {credentials:'same-origin'});
+        if (!response.ok) throw new Error('Could not load feed');
         const posts = await response.json();
-        feed.innerHTML = '';
+        feed.replaceChildren();
+        if (!posts.length) {
+            const empty = document.createElement('p');
+            empty.className = 'social-panel';
+            empty.style.padding = '26px';
+            empty.textContent = 'Your feed is empty. Share a moment or explore the community.';
+            feed.appendChild(empty);
+            return;
+        }
         posts.forEach(post => {
-            const postElement = document.createElement('div');
-            postElement.className = 'post';
-            postElement.innerHTML = `
-                <div class="post-header">
-                    <img src="uploads/${post.profile_image}" class="profile-pic-small">
-                    <a href="profile.php?id=${post.user_id}"><strong>${post.username}</strong></a>
-                </div>
-                <p class="post-content">${post.content}</p>
-                <div class="post-media-container">
-                    ${renderMedia(post)}
-                </div>
-                <div class="post-actions">
-                    <button class="like-btn" data-post-id="${post.id}">Like (${post.likes})</button>
-                    <button class="comment-btn">Comment</button>
-                </div>
-                <div class="comments-section"></div>
-            `;
-            setupComments(postElement, post.id);
-            feed.appendChild(postElement);
+            const id = postId(post.id), uid = postId(post.user_id);
+            if (!id || !uid) return;
+            const profileImage = mediaName(post.profile_image) || 'default.png';
+            const card = document.createElement('article');
+            card.className = 'post';
+            card.id = 'post-' + id;
+            const date = post.created_at ? new Date(String(post.created_at).replace(' ', 'T')) : null;
+            const dateText = date && !Number.isNaN(date.valueOf()) ? date.toLocaleDateString(undefined,{month:'short',day:'numeric'}) : '';
+            card.innerHTML = `
+              <div class="post-header">
+                <img src="uploads/${profileImage}" alt="" class="profile-pic-small" loading="lazy">
+                <div class="post-author"><a href="profile.php?id=${uid}"><strong>${escapeHtml(post.username)}</strong></a><small>${escapeHtml(dateText)}</small></div>
+              </div>
+              ${renderMedia(post) ? '<div class="post-media-container">' + renderMedia(post) + '</div>' : ''}
+              <div class="post-actions">
+                <button class="like-btn" type="button" data-post-id="${id}" aria-label="Like" aria-pressed="${Boolean(Number(post.liked))}"><i class="${Number(post.liked)?'fa-solid':'fa-regular'} fa-heart" aria-hidden="true"></i></button>
+                <button class="comment-btn" type="button" aria-label="View comments" aria-expanded="false"><i class="fa-regular fa-comment" aria-hidden="true"></i></button>
+                <button class="share-btn" type="button" data-post-id="${id}" aria-label="Share post"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
+                <button class="save-btn" type="button" data-post-id="${id}" aria-label="Save post" aria-pressed="${Boolean(Number(post.saved))}"><i class="${Number(post.saved)?'fa-solid':'fa-regular'} fa-bookmark" aria-hidden="true"></i></button>
+              </div>
+              <div class="post-stats">${Number(post.likes)||0} likes</div>
+              <p class="post-content">${escapeHtml(post.content)}</p>
+              <div class="comments-section" hidden></div>`;
+            setupComments(card, id);
+            feed.appendChild(card);
         });
     }
 
@@ -123,17 +129,41 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (feed) {
-        feed.addEventListener('click', async function(e) {
-            if (e.target.classList.contains('like-btn')) {
-                const postId = e.target.dataset.postId;
-                const formData = new FormData();
-                formData.append('post_id', postId);
-
-                await fetch('like.php', { method: 'POST', body: formData });
-                loadFeed();
+        feed.addEventListener('click', async event => {
+            const button = event.target.closest('button[data-post-id]');
+            if (!button || button.disabled) return;
+            const id = button.dataset.postId;
+            if (button.classList.contains('share-btn')) {
+                const url = new URL('index.php#post-' + id, location.href).href;
+                if (navigator.share) {
+                    try { await navigator.share({title:'Luma post',url}); } catch (_) {}
+                } else if (navigator.clipboard) {
+                    await navigator.clipboard.writeText(url);
+                    button.setAttribute('aria-label', 'Link copied');
+                }
+                return;
             }
+            if (!(button.classList.contains('like-btn') || button.classList.contains('save-btn'))) return;
+            button.disabled = true;
+            try {
+                const save = button.classList.contains('save-btn');
+                const body = new URLSearchParams({post_id:id,csrf});
+                const response = await fetch(save ? 'social.php?action=save' : 'like.php',{method:'POST',body,credentials:'same-origin'});
+                if (!response.ok) throw new Error('Could not update post.');
+                const data = await response.json();
+                const active = save ? Boolean(data.saved) : Boolean(data.liked);
+                button.setAttribute('aria-pressed',String(active));
+                const icon = button.querySelector('i');
+                if (icon) { icon.classList.toggle('fa-solid',active);icon.classList.toggle('fa-regular',!active); }
+                if (!save) {
+                    const label = button.closest('.post')?.querySelector('.post-stats');
+                    if (label) label.textContent = Number(data.likes || 0) + ' likes';
+                }
+            } catch (error) {
+                alert(error.message || 'Please try again.');
+            } finally { button.disabled = false; }
         });
-        loadFeed(); // Initial load
+        loadFeed().catch(error => { feed.textContent = error.message; });
     }
 
     // --- Profile Page Logic ---
