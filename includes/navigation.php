@@ -34,7 +34,11 @@ $links = [
   </div>
 </header>
 <nav class="social-mobile-nav" aria-label="Mobile navigation">
-  <?php foreach ([$links[0],$links[1],$links[5],$links[3],$links[4],$links[7]] as [$href,$icon,$label]): ?>
+  <?php foreach ([$links[0],$links[5]] as [$href,$icon,$label]): ?>
+    <a href="<?= $href ?>" <?= $page === $href ? 'aria-current="page"' : '' ?> aria-label="<?= $label ?>"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i><span><?= $label ?></span></a>
+  <?php endforeach; ?>
+  <a href="index.php#new-post-form" aria-label="Create post"><i class="fa-regular fa-square-plus" aria-hidden="true"></i><span>Create</span></a>
+  <?php foreach ([$links[1],$links[7]] as [$href,$icon,$label]): ?>
     <a href="<?= $href ?>" <?= $page === $href ? 'aria-current="page"' : '' ?> aria-label="<?= $label ?>"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i><span><?= $label ?></span></a>
   <?php endforeach; ?>
 </nav>
