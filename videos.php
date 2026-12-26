@@ -13,6 +13,7 @@ $videos = $conn->query("SELECT p.id,p.content,p.media_path,p.created_at,u.userna
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css">
 <style>
 html,body{height:100%;overscroll-behavior-y:none}
 body.reels-page{background:#08080a;color:#fff;overflow:hidden}

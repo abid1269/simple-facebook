@@ -24,6 +24,7 @@ $storyUsers = $conn->query("SELECT u.id,u.username,u.profile_image,MAX(s.created
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css">
 </head>
 <body>
 
@@ -31,17 +32,18 @@ $storyUsers = $conn->query("SELECT u.id,u.username,u.profile_image,MAX(s.created
     <main class="social-shell">
       <div class="social-content feed-layout">
         <div>
-          <section class="social-panel" aria-label="Community stories">
+          <section class="luma-stories" aria-label="Community stories">
             <div class="story-strip">
-              <a class="story-item" href="stories.php"><span class="story-ring"><i class="fa-solid fa-plus" style="background:#fff;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px" aria-hidden="true"></i></span>Add story</a>
+              <a class="story-item" href="stories.php"><span class="story-ring"><span class="luma-story-add"><i class="fa-solid fa-plus" aria-hidden="true"></i></span></span>Your story</a>
               <?php if ($storyUsers): while ($story=$storyUsers->fetch_assoc()): ?>
                 <a class="story-item" href="stories.php"><span class="story-ring"><img src="uploads/<?= rawurlencode(basename((string)$story['profile_image'])) ?>" alt=""></span><?= htmlspecialchars($story['username'],ENT_QUOTES,'UTF-8') ?></a>
               <?php endwhile; endif; ?>
               <?php if (!$storyUsers || $storyUsers->num_rows===0): ?><div class="story-placeholder">Be the first to share a story.</div><?php endif; ?>
             </div>
           </section>
-          <h1 class="social-page-title" style="margin-top:24px">Your feed</h1>
-          <div class="post-form">
+          <div class="luma-section-head"><h1>For you</h1><a href="explore.php">Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+          <button class="luma-create-trigger" type="button" aria-controls="composer-panel" aria-expanded="false"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i><span>Share a moment...</span></button>
+          <div id="composer-panel" hidden><div class="post-form">
             <form id="new-post-form" enctype="multipart/form-data">
                 <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($_SESSION['post_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
                 <label for="post-content" style="display:block;font-weight:750;margin-bottom:10px">Share a moment</label>
@@ -56,6 +58,7 @@ $storyUsers = $conn->query("SELECT u.id,u.username,u.profile_image,MAX(s.created
                     <span id="upload-status"></span>
                 </div>
             </form>
+          </div>
           </div>
           <div id="feed" aria-live="polite"><p>Loading posts…</p></div>
         </div>

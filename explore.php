@@ -15,7 +15,8 @@ $posts=$conn->query("SELECT p.id,p.content,p.media_path,p.media_type,u.username 
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Explore · Luma</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css"></head><body>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css"></head><body>
 <?php include 'includes/navigation.php'; ?>
 <main class="social-shell"><div class="social-content">
 <h1 class="social-page-title">Explore</h1><p class="social-subtitle">Find creators and discover what people are sharing.</p>

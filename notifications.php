@@ -8,7 +8,8 @@ $mark=$conn->prepare('UPDATE notifications SET read_at=NOW() WHERE recipient_id=
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Notifications · Luma</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css"></head><body>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css"></head><body>
 <?php include 'includes/navigation.php'; ?>
 <main class="social-shell"><div class="social-content" style="max-width:650px">
 <h1 class="social-page-title">Notifications</h1><p class="social-subtitle">Your latest activity</p>

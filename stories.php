@@ -29,6 +29,7 @@ $stories=$conn->query("SELECT s.id,s.user_id,s.media_path,s.media_type,s.created
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stories · Luma</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css">
 <style>
 .story-viewer{max-width:460px;margin:0 auto}
 .story-frame{background:#17171b;border-radius:14px;overflow:hidden;margin:18px 0}
