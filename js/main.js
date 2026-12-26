@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return `<img src="${mediaUrl}" alt="Post Image" class="post-media">`;
         } else if (post.media_type === 'video') {
             return `
-                <video controls class="post-media">
+                <video controls playsinline preload="metadata" class="post-media">
                     <source src="${mediaUrl}" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
@@ -54,29 +54,71 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (newPostForm) {
-        newPostForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            // Use FormData to send text and file data
-            const formData = new FormData(this);
+        const feedback = document.getElementById('upload-feedback');
+        const progress = document.getElementById('upload-progress');
+        const status = document.getElementById('upload-status');
+        const uploadLabel = feedback?.querySelector('label');
+        const submitButton = newPostForm.querySelector('button[type="submit"]');
+        const fileInput = document.getElementById('media-input');
+        const maxVideoBytes = 200 * 1024 * 1024;
+        const maxImageBytes = 10 * 1024 * 1024;
 
-            try {
-                const response = await fetch('post.php?action=create_post', { 
-                    method: 'POST', 
-                    body: formData  // No need to set Content-Type header, browser does it for FormData
-                });
+        function showStatus(message, percent, showBar = true) {
+            if (!feedback) return;
+            feedback.hidden = false;
+            status.textContent = message;
+            progress.hidden = !showBar;
+            if (showBar) progress.value = percent;
+            if (uploadLabel) uploadLabel.textContent = showBar ? 'Uploading media' : 'Processing upload';
+        }
 
-                if (response.ok) {
-                    this.reset(); // Clear the form fields and file input
-                    loadFeed();
-                } else {
-                    const errorData = await response.json();
-                    alert(`Error: ${errorData.error}`);
+        newPostForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (submitButton.disabled) return;
+            const file = fileInput.files[0];
+            if (file) {
+                const isImage = /^image\\//.test(file.type) || /\\.(png|jpe?g|gif)$/i.test(file.name);
+                if (file.size > (isImage ? maxImageBytes : maxVideoBytes)) {
+                    showStatus(isImage ? 'Image limit is 10 MB.' : 'Video limit is 200 MB.', 0, false);
+                    return;
                 }
-            } catch (error) {
-                console.error('An error occurred:', error);
-                alert('An unexpected error occurred. Please try again.');
             }
+            const formData = new FormData(newPostForm);
+            const xhr = new XMLHttpRequest();
+            submitButton.disabled = true;
+            const initialText = submitButton.textContent;
+            submitButton.textContent = 'Uploading…';
+            showStatus('Starting upload…', 0, Boolean(file));
+
+            xhr.open('POST', 'post.php?action=create_post');
+            xhr.responseType = 'json';
+            xhr.upload.addEventListener('progress', event => {
+                if (!event.lengthComputable) return;
+                const pct = Math.min(100, Math.round(event.loaded * 100 / event.total));
+                showStatus('Uploading: ' + pct + '%', pct);
+            });
+            xhr.upload.addEventListener('load', () => {
+                showStatus(file && !/^image\\//.test(file.type) ? 'Upload complete. Converting video to MP4…' : 'Saving post…', 100, false);
+                submitButton.textContent = 'Processing…';
+            });
+            xhr.addEventListener('load', () => {
+                const data = xhr.response;
+                if (xhr.status >= 200 && xhr.status < 300 && data && data.success) {
+                    newPostForm.reset();
+                    showStatus('Post published successfully.', 100, false);
+                    loadFeed().catch(() => { showStatus('Published. Refresh to see your post.', 100, false); });
+                } else {
+                    showStatus((data && data.error) || 'Upload failed. Try again.', 0, false);
+                }
+            });
+            xhr.addEventListener('error', () => showStatus('Network error during upload or conversion.', 0, false));
+            xhr.addEventListener('timeout', () => showStatus('Server timed out during processing.', 0, false));
+            xhr.addEventListener('abort', () => showStatus('Upload cancelled.', 0, false));
+            xhr.addEventListener('loadend', () => {
+                submitButton.disabled = false;
+                submitButton.textContent = initialText;
+            });
+            xhr.send(formData);
         });
     }
 
