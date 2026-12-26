@@ -19,28 +19,32 @@ if (empty($_SESSION['post_csrf'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Social Network</title>
+    <title>Home · Luma</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/social.css">
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1><a href="index.php" class="header-link">My Social Network</a></h1>
-            <nav>
-                <a href="profile.php">My Profile</a>
-                <a href="logout.php">Logout</a>
-            </nav>
-        </header>
-
-        <div class="post-form">
+    <?php include 'includes/navigation.php'; ?>
+    <main class="social-shell">
+      <div class="social-content feed-layout">
+        <div>
+          <section class="social-panel" aria-label="Community stories">
+            <div class="story-strip">
+              <a class="story-item" href="profile.php"><span class="story-ring"><img src="uploads/default.png" alt=""></span>Your profile</a>
+              <div class="story-placeholder">Discover people and their latest moments on <a href="explore.php">Explore</a>.</div>
+            </div>
+          </section>
+          <h1 class="social-page-title" style="margin-top:24px">Your feed</h1>
+          <div class="post-form">
             <form id="new-post-form" enctype="multipart/form-data">
                 <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($_SESSION['post_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
-                <textarea name="content" id="post-content" placeholder="What's on your mind?"></textarea>
+                <label for="post-content" style="display:block;font-weight:750;margin-bottom:10px">Share a moment</label>
+                <textarea name="content" id="post-content" placeholder="What's happening?"></textarea>
                 <div class="form-actions">
                     <input type="file" name="media" id="media-input" accept="image/jpeg,image/png,image/gif,video/*,.mkv,.avi,.wmv,.flv,.m4v,.mov,.mpeg,.mpg,.3gp,.3g2,.mts,.m2ts,.ts,.ogv,.ogg">
-                    <button type="submit">Post</button>
+                    <button type="submit">Share</button>
                 </div>
                 <div id="upload-feedback" class="upload-feedback" role="status" aria-live="polite" hidden>
                     <label for="upload-progress">Uploading media</label>
@@ -48,14 +52,20 @@ if (empty($_SESSION['post_csrf'])) {
                     <span id="upload-status"></span>
                 </div>
             </form>
+          </div>
+          <div id="feed" aria-live="polite"><p>Loading posts…</p></div>
         </div>
-
-        <div id="feed">
-            </div>
-
-    </div>
+        <aside class="social-aside">
+          <h3>Welcome to Luma</h3>
+          <p>A home for photos, videos, and the people you follow.</p>
+          <p><a href="explore.php"><i class="fa-regular fa-compass"></i> Discover people</a></p>
+          <p><a href="saved.php"><i class="fa-regular fa-bookmark"></i> Saved posts</a></p>
+          <p style="margin-top:36px;font-size:12px">A community-inspired social platform in development. Respect others and share responsibly.</p>
+        </aside>
+      </div>
+    </main>
 
     <script src="js/main.js"></script>
-<?php include 'bottom-nav.php'; ?>
+
 </body>
 </html>
