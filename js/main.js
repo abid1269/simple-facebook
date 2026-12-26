@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
         } else if (post.media_type === 'video') {
             return `
                 <video controls playsinline preload="metadata" class="post-media">
-                    <source src="${mediaUrl}" type="video/mp4">
+                    <source src="${mediaUrl}">
                     Your browser does not support the video tag.
                 </video>
             `;
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (submitButton.disabled) return;
             const file = fileInput.files[0];
             if (file) {
-                const isImage = /^image\\//.test(file.type) || /\\.(png|jpe?g|gif)$/i.test(file.name);
+                const isImage = file.type.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.gif'].some(ext => file.name.toLowerCase().endsWith(ext));
                 if (file.size > (isImage ? maxImageBytes : maxVideoBytes)) {
                     showStatus(isImage ? 'Image limit is 10 MB.' : 'Video limit is 200 MB.', 0, false);
                     return;
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 showStatus('Uploading: ' + pct + '%', pct);
             });
             xhr.upload.addEventListener('load', () => {
-                showStatus(file && !/^image\\//.test(file.type) ? 'Upload complete. Converting video to MP4…' : 'Saving post…', 100, false);
+                showStatus(file && !file.type.startsWith('image/') ? 'Upload complete. Converting video to MP4…' : 'Saving post…', 100, false);
                 submitButton.textContent = 'Processing…';
             });
             xhr.addEventListener('load', () => {
