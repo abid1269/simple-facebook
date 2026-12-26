@@ -16,6 +16,23 @@
     });
   };
   apply(current);
+  const composer = document.getElementById('composer-panel');
+  const composerTrigger = document.querySelector('.luma-create-trigger');
+  function openComposer() {
+    if (!composer || !composerTrigger) return;
+    composer.hidden = false;
+    composerTrigger.setAttribute('aria-expanded', 'true');
+  }
+  if (location.hash === '#new-post-form') openComposer();
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#new-post-form') openComposer();
+  });
+  composerTrigger?.addEventListener('click', () => {
+    const opening = composer.hidden;
+    composer.hidden = !opening;
+    composerTrigger.setAttribute('aria-expanded', String(opening));
+    if (opening) document.getElementById('post-content')?.focus();
+  });
   document.addEventListener('click', event => {
     const button = event.target.closest('.luma-theme-toggle');
     if (!button) return;
