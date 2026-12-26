@@ -141,3 +141,16 @@ html[data-theme="dark"] .video-header{background:var(--luma-paper);color:var(--l
 @media(prefers-reduced-motion:reduce){
   .luma-create-trigger,.social-links a,.social-mobile-nav a,.luma-stories .story-ring{transition:none}
 }
+
+/* Reels keep their immersive viewport and must not acquire a sticky app header. */
+.reels-page .mobile-app-header{display:none!important}
+.reels-page .social-sidebar{background:var(--luma-paper);border-color:var(--luma-border);color:var(--luma-text)}
+.reels-page .social-mobile-nav{background:var(--luma-paper);color:var(--luma-text);border-color:var(--luma-border)}
+.reels-page .social-mobile-nav a{color:var(--luma-text)}
+.reels-page .social-mobile-nav a[aria-current]{color:var(--luma-accent)}
+@media(max-width:700px){
+  .reels-page .social-shell{padding:0!important}
+  .reels-page .social-mobile-nav{background:rgba(14,14,18,.82);backdrop-filter:blur(20px);border-color:rgba(255,255,255,.12);color:#fff}
+  .reels-page .social-mobile-nav a{color:#fff}
+  .reels-page .social-mobile-nav a[aria-current]{color:#ff79b5}
+}
