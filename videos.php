@@ -38,7 +38,7 @@ body { margin: 0; background: #f0f2f5; color: #1c1e21; font: 15px system-ui, san
                                         <time><?= htmlspecialchars((string)$v['created_at'], ENT_QUOTES, 'UTF-8') ?></time>
                                         <p><?= htmlspecialchars((string)$v['content'], ENT_QUOTES, 'UTF-8') ?></p>
                             </div>
-                            <video controls playsinline preload="metadata"><source src="uploads/posts/<?= rawurlencode(basename((string)$v['media_path'])) ?>" type="video/mp4">Your browser cannot play this video.</video>
+                            <video controls playsinline preload="metadata"><source src="uploads/posts/<?= rawurlencode(basename((string)$v['media_path'])) ?>">Your browser cannot play this video.</video>
                             <div class="details"><button type="button" class="video-like" data-id="<?= (int)$v['id'] ?>">Like · <?= (int)$v['likes'] ?></button></div>
                             </article>
                             <?php endwhile; endif; ?>
