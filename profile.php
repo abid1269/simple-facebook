@@ -127,6 +127,7 @@ $followQuery->execute();$isFollowing=(bool)$followQuery->get_result()->fetch_ass
                     <button id="edit-profile-btn"><i class="fa-solid fa-pen"></i> Edit Profile</button>
                 <?php else: ?>
                     <button id="follow-btn" class="follow-btn" type="button" data-user-id="<?= (int)$profile_user_id ?>" aria-pressed="<?= $isFollowing ? 'true':'false' ?>"><?= $isFollowing ? 'Following':'Follow' ?></button>
+                    <a class="social-primary" style="display:inline-block;text-decoration:none;margin-left:8px" href="messages.php?with=<?= (int)$profile_user_id ?>">Message</a>
                 <?php endif; ?>
             </div>
         </div>
