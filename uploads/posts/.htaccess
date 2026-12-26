@@ -1,0 +1,10 @@
+# Apache 2.4: never run scripts from user media directories.
+Options -ExecCGI -Indexes
+<FilesMatch "\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|shtml)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .cgi .pl .py .sh .shtml
+    RemoveType .php .phtml .phar .cgi .pl .py .sh .shtml
+    AddType video/mp4 .mp4
+</IfModule>

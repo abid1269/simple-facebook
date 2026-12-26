@@ -17,11 +17,15 @@ $logged_in_user_id = $_SESSION['user_id'];
 //    This block MUST come before any HTML is sent to the browser.
 // =======================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['full_name'])) {
+    if (empty($_SESSION['post_csrf']) || !is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['post_csrf'], $_POST['csrf'])) {
+        http_response_code(403); exit('Invalid session token.');
+    }
     // This is a request to update the user's name and bio
     
     // Sanitize and retrieve data from the form
     $fullName = trim($_POST['full_name']);
-    $bio = trim($_POST['bio']);
+    $bio = trim((string)($_POST['bio'] ?? ''));
+    if (strlen($fullName)>100 || strlen($bio)>1000) {http_response_code(400);exit('Profile information too long.');}
     
     // Prepare and execute the database update
     $stmt = $conn->prepare("UPDATE users SET full_name = ?, bio = ? WHERE id = ?");
@@ -73,7 +77,7 @@ if (!$profile_user) {
 
 // --- Fetch all posts belonging to the profile being viewed ---
 $stmt_posts = $conn->prepare(
-    "SELECT posts.id, posts.content, posts.created_at, COUNT(likes.id) as likes 
+    "SELECT posts.id, posts.content, posts.created_at, posts.media_path, posts.media_type, COUNT(likes.id) as likes 
      FROM posts 
      LEFT JOIN likes ON posts.id = likes.post_id 
      WHERE posts.user_id = ? 
@@ -84,41 +88,28 @@ $stmt_posts->bind_param("i", $profile_user_id);
 $stmt_posts->execute();
 $posts_result = $stmt_posts->get_result();
 
+if (empty($_SESSION['post_csrf'])) $_SESSION['post_csrf'] = bin2hex(random_bytes(32));
+$statsQuery=$conn->prepare('SELECT (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts, (SELECT COUNT(*) FROM follows WHERE followed_id=?) AS followers, (SELECT COUNT(*) FROM follows WHERE follower_id=?) AS following');
+$statsQuery->bind_param('iii',$profile_user_id,$profile_user_id,$profile_user_id);
+$statsQuery->execute();$stats=$statsQuery->get_result()->fetch_assoc();
+$followQuery=$conn->prepare('SELECT follower_id FROM follows WHERE follower_id=? AND followed_id=?');
+$followQuery->bind_param('ii',$logged_in_user_id,$profile_user_id);
+$followQuery->execute();$isFollowing=(bool)$followQuery->get_result()->fetch_assoc();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($profile_user['username']); ?>'s Profile</title>
+    <title><?php echo htmlspecialchars($profile_user['username']); ?> · Luma</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/social.css">
 </head>
 <body>
     
-    <header class="main-header">
-        <div class="header-left">
-            <a href="index.php"><i class="fa-brands fa-facebook logo"></i></a>
-            <div class="search-bar">
-                <i class="fa-solid fa-search"></i>
-                <input type="text" placeholder="Search Facebook">
-            </div>
-        </div>
-        <div class="header-center">
-            <a href="index.php" class="nav-icon active"><i class="fa-solid fa-house"></i></a>
-            <a href="#" class="nav-icon"><i class="fa-solid fa-user-friends"></i></a>
-            <a href="#" class="nav-icon"><i class="fa-solid fa-play-circle"></i></a>
-            <a href="#" class="nav-icon"><i class="fa-solid fa-store"></i></a>
-        </div>
-        <div class="header-right">
-            <a href="profile.php">
-                <img src="uploads/<?php echo htmlspecialchars($current_user_header['profile_image']); ?>" alt="Profile" class="profile-pic-small">
-                <span><?php echo htmlspecialchars($current_user_header['username']); ?></span>
-            </a>
-            <a href="logout.php" style="font-size: 20px; margin-left:10px;"><i class="fa-solid fa-right-from-bracket"></i></a>
-        </div>
-    </header>
-
+    <?php include 'includes/navigation.php'; ?>
+    <div class="social-shell">
     <main class="profile-container">
         <div class="profile-header-card">
             <div class="profile-cover" style="background-image: url('uploads/default-cover.jpg');">
@@ -128,11 +119,19 @@ $posts_result = $stmt_posts->get_result();
                 <div class="profile-info">
                     <h2><?php echo htmlspecialchars($profile_user['full_name'] ?? $profile_user['username']); ?></h2>
                     <p class="bio"><?php echo nl2br(htmlspecialchars($profile_user['bio'] ?? 'Write a little about yourself...')); ?></p>
+                    <div class="social-profile-stats">
+                      <span><strong><?= (int)$stats['posts'] ?></strong> posts</span>
+                      <span><strong><?= (int)$stats['followers'] ?></strong> followers</span>
+                      <span><strong><?= (int)$stats['following'] ?></strong> following</span>
+                    </div>
                 </div>
             </div>
             <div class="profile-nav">
                 <?php if ($is_own_profile): ?>
                     <button id="edit-profile-btn"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+                <?php else: ?>
+                    <button id="follow-btn" class="follow-btn" type="button" data-user-id="<?= (int)$profile_user_id ?>" aria-pressed="<?= $isFollowing ? 'true':'false' ?>"><?= $isFollowing ? 'Following':'Follow' ?></button>
+                    <a class="social-primary" style="display:inline-block;text-decoration:none;margin-left:8px" href="messages.php?with=<?= (int)$profile_user_id ?>">Message</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -146,7 +145,7 @@ $posts_result = $stmt_posts->get_result();
                 <?php endif; ?>
             </aside>
             <section class="profile-posts-area">
-                <div id="feed">
+                <h2>Posts</h2><div id="feed">
                     <?php if ($posts_result->num_rows > 0): ?>
                         <?php while($post = $posts_result->fetch_assoc()): ?>
                         <div class="post">
@@ -157,12 +156,16 @@ $posts_result = $stmt_posts->get_result();
                                     <small><?php echo date('F j, Y, g:i a', strtotime($post['created_at'])); ?></small>
                                 </div>
                             </div>
-                            <div class="post-content">
-                                <p><?php echo htmlspecialchars($post['content']); ?></p>
-                            </div>
+                            <?php if (!empty($post['media_path'])): ?>
+                            <div class="post-media-container">
+                            <?php if ($post['media_type']==='video'): ?>
+                            <video class="post-media" controls playsinline preload="metadata"><source src="uploads/posts/<?= rawurlencode(basename((string)$post['media_path'])) ?>"></video>
+                            <?php elseif ($post['media_type']==='image'): ?>
+                            <img class="post-media" loading="lazy" alt="Shared photo" src="uploads/posts/<?= rawurlencode(basename((string)$post['media_path'])) ?>">
+                            <?php endif; ?></div><?php endif; ?>
+                            <div class="post-content"><p><?php echo htmlspecialchars($post['content']); ?></p></div>
                             <div class="post-actions">
-                                <button class="like-btn" data-post-id="<?php echo $post['id']; ?>"><i class="fa-regular fa-thumbs-up"></i> Like (<?php echo $post['likes']; ?>)</button>
-                                <button class="comment-btn" data-post-id="<?php echo $post['id']; ?>"><i class="fa-regular fa-message"></i> Comment</button>
+                                <span style="padding:10px"><?= (int)$post['likes'] ?> likes</span>
                             </div>
                         </div>
                         <?php endwhile; ?>
@@ -175,6 +178,7 @@ $posts_result = $stmt_posts->get_result();
             </section>
         </div>
     </main>
+    </div>
 
     <?php if ($is_own_profile): ?>
     <div id="edit-profile-modal" class="modal" style="display:none;">
@@ -182,6 +186,7 @@ $posts_result = $stmt_posts->get_result();
             <span class="close-btn">&times;</span>
             <h3>Edit Your Profile</h3>
             <form id="edit-profile-form">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['post_csrf'],ENT_QUOTES,'UTF-8') ?>">
                 <label for="full_name">Full Name:</label>
                 <input type="text" id="full_name" name="full_name" value="<?php echo htmlspecialchars($profile_user['full_name'] ?? ''); ?>" placeholder="Your full name">
                 
@@ -193,6 +198,7 @@ $posts_result = $stmt_posts->get_result();
             <hr style="margin: 20px 0;">
             <h4>Change Profile Picture</h4>
             <form id="upload-pic-form" enctype="multipart/form-data">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['post_csrf'],ENT_QUOTES,'UTF-8') ?>">
                 <input type="file" name="profile_image" id="profile_image_input" accept="image/png, image/jpeg, image/gif" required>
                 <button type="submit">Upload Image</button>
             </form>
@@ -201,6 +207,19 @@ $posts_result = $stmt_posts->get_result();
     <?php endif; ?>
 
     <script src="js/main.js"></script>
-<?php include 'bottom-nav.php'; ?>
+<script>
+document.getElementById('follow-btn')?.addEventListener('click',async function(){
+  this.disabled=true;
+  try {
+    const body=new URLSearchParams({user_id:this.dataset.userId,csrf:<?= json_encode($_SESSION['post_csrf']) ?>});
+    const response=await fetch('social.php?action=follow',{method:'POST',body});
+    const data=await response.json();
+    if(!response.ok) throw Error(data.error||'Follow failed');
+    this.setAttribute('aria-pressed',String(data.following));
+    this.textContent=data.following?'Following':'Follow';
+    location.reload();
+  }catch(e){alert(e.message);}finally{this.disabled=false;}
+});
+</script>
 </body>
 </html>
