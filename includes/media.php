@@ -7,6 +7,8 @@ const MAX_VIDEO_BYTES = 209715200; // 200 MiB
 const MAX_IMAGE_BYTES = 10485760; // 10 MiB
 const MAX_VIDEO_SECONDS = 600; // 10 minutes
 
+class MediaUploadException extends RuntimeException {}
+
 function media_error(string $message, int $status = 400): void {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
@@ -80,7 +82,7 @@ function ingest_media(array $file, string $destinationDir): array {
 
     // finfo is advisory for containers; ffprobe validates actual decodable streams.
     $permittedMime = ['application/octet-stream', 'application/x-troff-msvideo',
-        'application/vnd.ms-asf', 'application/x-matroska', 'application/ogg',
+        'application/vnd.ms-asf', 'video/x-ms-asf', 'application/x-msvideo', 'application/x-matroska', 'application/ogg',
         'application/mp4', 'application/x-quicktime', 'application/x-flv',
         'video/mp4', 'video/quicktime', 'video/x-m4v', 'video/webm',
         'video/x-matroska', 'video/x-msvideo', 'video/x-ms-wmv', 'video/x-flv',
@@ -99,7 +101,7 @@ function ingest_media(array $file, string $destinationDir): array {
     $completed = false;
     try {
         if (!move_uploaded_file($tmp, $staged)) {
-            media_error('Could not stage video upload.', 500);
+            throw new MediaUploadException('Could not stage video upload.', 500);
         }
         $probeJson = '';
         $probeExit = media_command(['ffprobe', '-v', 'error', '-protocol_whitelist', 'file,pipe',
@@ -107,7 +109,7 @@ function ingest_media(array $file, string $destinationDir): array {
             '-of', 'json', $staged], $probeJson);
         $probe = json_decode($probeJson, true);
         if ($probeExit !== 0 || !is_array($probe)) {
-            media_error('Video file could not be validated.');
+            throw new MediaUploadException('Video file could not be validated.', 400);
         }
         $duration = (float) ($probe['format']['duration'] ?? 0);
         $validVideo = false;
@@ -123,7 +125,7 @@ function ingest_media(array $file, string $destinationDir): array {
             }
         }
         if (!$validVideo || !is_finite($duration) || $duration <= 0 || $duration > MAX_VIDEO_SECONDS) {
-            media_error('Video must be decodable, under 10 minutes, and no larger than 4K.');
+            throw new MediaUploadException('Video must be decodable, under 10 minutes, and no larger than 4K.', 400);
         }
 
         // Produce MP4 for browser/mobile playback. Scale preserves portrait/landscape.
@@ -139,7 +141,7 @@ function ingest_media(array $file, string $destinationDir): array {
             '-max_muxing_queue_size', '1024', '-f', 'mp4', $output];
         $ignored = '';
         if (media_command($args, $ignored) !== 0 || !is_file($output) || filesize($output) === 0) {
-            media_error('Video conversion failed. Try a different source video.', 422);
+            throw new MediaUploadException('Video conversion failed. Try a different source video.', 422);
         }
         $completed = true;
         return [basename($output), 'video'];
