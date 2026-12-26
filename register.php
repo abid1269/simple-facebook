@@ -25,7 +25,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign up · Luma</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css"></head>
+<title>Sign up · Luma</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css"></head>
 <body><main class="login-register-container"><div class="register-box">
 <div class="social-wordmark" aria-label="Luma">luma<span>.</span></div>
 <h1>Capture your world</h1><p style="color:#777">Create an account to share photos and videos.</p>
