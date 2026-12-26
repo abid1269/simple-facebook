@@ -45,6 +45,7 @@ $stmt->bind_param('iii',$uid,$uid,$uid);$stmt->execute();$conversations=$stmt->g
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Messages · Luma</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css">
 <style>
 .message-layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:70dvh}
 .message-list{border-right:1px solid #eee;padding:12px}.message-thread{padding:16px;min-width:0}
