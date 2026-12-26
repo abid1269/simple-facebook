@@ -23,6 +23,12 @@ if ($method === 'POST') {
     $stmt = $conn->prepare('INSERT INTO comments (user_id, post_id, comment) VALUES (?, ?, ?)'); if (!$stmt) fail_comment(500, 'Database error');
     $stmt->bind_param('iis', $userId, $postId, $comment); if (!$stmt->execute()) fail_comment(500, 'Database error');
     $stmt->close();
+    $author=$conn->prepare('SELECT user_id FROM posts WHERE id=?');$author->bind_param('i',$postId);$author->execute();
+    $owner=(int)($author->get_result()->fetch_assoc()['user_id']??0);
+    if ($owner && $owner!==$userId) {
+        $notice=$conn->prepare("INSERT INTO notifications(recipient_id,actor_id,kind,post_id) VALUES (?,?,'comment',?)");
+        $notice->bind_param('iii',$owner,$userId,$postId);$notice->execute();
+    }
 }
 $stmt = $conn->prepare('SELECT c.comment, c.created_at, u.username FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? ORDER BY c.id DESC LIMIT 200'); if (!$stmt) fail_comment(500, 'Database error');
 $stmt->bind_param('i', $postId); if (!$stmt->execute()) fail_comment(500, 'Database error');
