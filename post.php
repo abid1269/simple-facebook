@@ -59,9 +59,11 @@ if ($action === 'create_post') {
             FROM posts JOIN users ON posts.user_id = users.id
             LEFT JOIN likes ON posts.id = likes.post_id
             GROUP BY posts.id ORDER BY posts.created_at DESC";
-    $result = $conn->query($sql);
-    if (!$result) media_error('Could not load posts.', 500);
-    echo json_encode($result->fetch_all(MYSQLI_ASSOC));
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) media_error('Could not load posts.', 500);
+    $stmt->bind_param('ii', $userId, $userId);
+    if (!$stmt->execute()) media_error('Could not load posts.', 500);
+    echo json_encode($stmt->get_result()->fetch_all(MYSQLI_ASSOC), JSON_INVALID_UTF8_SUBSTITUTE);
 } else {
     media_error('Unknown action.', 404);
 }
