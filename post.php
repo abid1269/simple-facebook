@@ -26,7 +26,14 @@ if ($action === 'create_post') {
     $mediaPath = null;
     $mediaType = null;
     if (isset($_FILES['media']) && ($_FILES['media']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-        [$mediaPath, $mediaType] = ingest_media($_FILES['media'], __DIR__ . '/uploads/posts/');
+        try {
+            [$mediaPath, $mediaType] = ingest_media($_FILES['media'], __DIR__ . '/uploads/posts/');
+        } catch (MediaUploadException $error) {
+            media_error($error->getMessage(), $error->getCode() ?: 400);
+        } catch (Throwable $error) {
+            error_log('Media processing error: ' . $error->getMessage());
+            media_error('Media processing is unavailable. Check FFmpeg installation and server limits.', 503);
+        }
     }
     if ($content === '' && $mediaPath === null) {
         media_error('Write something or attach a file.');
