@@ -22,4 +22,12 @@ if (!$stmt->execute())fail_like(500,'Could not update like');
 $stmt=$conn->prepare('SELECT COUNT(*) AS total FROM likes WHERE post_id=?');
 $stmt->bind_param('i',$postId);$stmt->execute();
 $total=(int)($stmt->get_result()->fetch_assoc()['total']??0);
+if (!$liked) {
+  $author=$conn->prepare('SELECT user_id FROM posts WHERE id=?');$author->bind_param('i',$postId);$author->execute();
+  $owner=(int)($author->get_result()->fetch_assoc()['user_id']??0);
+  if ($owner && $owner!==$userId) {
+    $notice=$conn->prepare("INSERT INTO notifications(recipient_id,actor_id,kind,post_id) VALUES (?,?,'like',?)");
+    $notice->bind_param('iii',$owner,$userId,$postId);$notice->execute();
+  }
+}
 echo json_encode(['liked'=>!$liked,'likes'=>$total]);
