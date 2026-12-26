@@ -24,7 +24,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Log in · Luma</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css"></head>
+<title>Log in · Luma</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/social.css">
+<link rel="stylesheet" href="css/premium.css"></head>
 <body><main class="login-register-container"><div class="login-box">
 <div class="social-wordmark" aria-label="Luma">luma<span>.</span></div>
 <h1>Welcome back</h1><p style="color:#777">Log in to share your moments.</p>
